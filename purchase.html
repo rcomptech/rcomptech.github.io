@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>구매 | R Comp Tech</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* 구매 페이지 전용 스타일 (style.css를 건드리지 않도록 이 파일 안에 둠) */
+    .product-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+    .product {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .product.selected { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+
+    .product-top { display: flex; justify-content: flex-end; align-items: center; gap: 0.5rem; margin-bottom: 0.9rem; }
+    .part-no { font-size: 0.8rem; color: #a3abb7; letter-spacing: 0.02em; }
+
+    .product h4 { font-size: 1.05rem; font-weight: 800; line-height: 1.35; }
+    .product .card-en { display: block; margin-top: 0.1rem; font-size: 0.85rem; color: #a3abb7; }
+    .product .desc { margin-top: 0.9rem; color: var(--muted); line-height: 1.7; font-size: 0.93rem; }
+    .product ul { margin: 0.8rem 0 0 1.1rem; color: #444; font-size: 0.88rem; line-height: 1.7; }
+
+    .product-bottom {
+      margin-top: auto;
+      padding-top: 1.2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.8rem;
+    }
+    .price { font-weight: 700; font-size: 0.95rem; }
+
+    .qty { display: flex; align-items: center; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+    .qty button { width: 34px; height: 34px; border: none; background: #fff; font-size: 1.1rem; cursor: pointer; color: var(--ink); }
+    .qty button:hover { background: #f3f5f8; }
+    .qty span { min-width: 28px; text-align: center; font-weight: 700; }
+
+    .cart {
+      margin-top: 2.5rem;
+      border-top: 2px solid var(--ink);
+      padding-top: 1.5rem;
+    }
+    .cart h3 { font-size: 1.2rem; font-weight: 800; margin-bottom: 1rem; }
+    .cart-list { list-style: none; margin-bottom: 1.2rem; }
+    .cart-list li { display: flex; justify-content: space-between; padding: 0.6rem 0; border-bottom: 1px solid var(--line); font-size: 0.95rem; }
+    .cart-list .empty { color: var(--muted); justify-content: center; }
+
+    .form-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.8rem; margin-bottom: 0.8rem; }
+    .form-row input, .cart textarea {
+      width: 100%;
+      padding: 0.75rem 0.9rem;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      font: inherit;
+      font-size: 0.95rem;
+    }
+    .cart textarea { min-height: 90px; resize: vertical; margin-bottom: 1rem; }
+    .submit {
+      width: 100%;
+      padding: 0.95rem;
+      border: none;
+      border-radius: 999px;
+      background: var(--ink);
+      color: #fff;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .submit:disabled { background: #c4cad3; cursor: not-allowed; }
+    .note { margin-top: 1rem; font-size: 0.8rem; color: #a3abb7; line-height: 1.7; }
+
+    .topnav a { white-space: nowrap; }
+
+    @media (max-width: 560px) {
+      .product-grid, .form-row { grid-template-columns: 1fr; }
+      .topnav { gap: 0.9rem; font-size: 0.88rem; flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="logo" href="index.html">R Comp Tech</a>
+    <nav class="topnav">
+      <a href="notice.html">공지·공고</a>
+      <a href="about.html">회사 소개</a>
+      <a href="business.html">사업 분야</a>
+      <a href="board.html">게시판</a>
+      <a href="purchase.html" class="current">구매</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div class="page-head">
+      <h2 class="page-title">구매</h2>
+      <a class="back-link" href="index.html" onclick="if (history.length > 1 && document.referrer) { history.back(); return false; }">← 뒤로</a>
+    </div>
+    <p class="page-lead">
+      R Comp Tech는 사업 분야 전반에 필요한 모든 제품을 공급합니다.<br>
+      필요한 품목과 수량을 골라 견적을 요청해 주세요.
+    </p>
+
+    <div class="product-grid" id="product-grid"></div>
+
+    <section class="cart">
+      <h3>견적 요청</h3>
+      <ul class="cart-list" id="cart-list"></ul>
+
+      <div class="form-row">
+        <input id="f-name" type="text" placeholder="성함 / 소속">
+        <input id="f-contact" type="text" placeholder="연락처 (이메일 또는 전화)">
+      </div>
+      <textarea id="f-memo" placeholder="용도, 납기, 기타 요청사항 (선택)"></textarea>
+      <button class="submit" id="submit" disabled>견적 요청 메일 보내기</button>
+      <p class="note">
+        버튼을 누르면 선택한 품목이 담긴 메일 작성 창이 열립니다. 가격과 납기는 회신으로 안내드립니다.<br>
+        표기된 제품명과 상표는 각 제조사(Thorlabs, Inc.)의 소유입니다.
+      </p>
+    </section>
+  </main>
+
+  <footer class="footer">© <span id="year"></span> R Comp Tech. All rights reserved.</footer>
+
+  <script>
+    // ▼ 견적 메일을 받을 주소
+    const ORDER_EMAIL = "rhd1213@hanyang.ac.kr";
+
+    // ▼ 판매 품목은 여기만 수정하면 됩니다
+    //   price: 가격을 공개하려면 "₩1,234,000"처럼 쓰고, 비워 두면 "견적 문의"로 표시됩니다
+    const products = [
+      {
+        id: "CS505MUP",
+        name: "편광 이미징 카메라",
+        en: "Kiralux® Polarization CMOS Camera, 5.0 MP",
+        desc: "센서 위 편광 필터 배열로 한 번 촬영에 4방향 편광 영상을 얻습니다. 복합재·투명 소재의 잔류응력과 응력집중 분포 관찰에 적합합니다.",
+        specs: ["5.0 MP 모노크롬 CMOS", "0° / 45° / 90° / 135° 편광 동시 취득", "USB 3.0"],
+        price: ""
+      },
+      {
+        id: "CS505MU",
+        name: "고해상도 과학용 카메라",
+        en: "Kiralux® 5.0 MP Monochrome CMOS Camera",
+        desc: "낮은 노이즈의 고해상도 카메라로, 디지털 이미지 상관법(DIC) 기반 변형률 측정과 균열 진전 모니터링에 활용할 수 있습니다.",
+        specs: ["5.0 MP 모노크롬 CMOS", "글로벌 셔터", "USB 3.0"],
+        price: ""
+      },
+      {
+        id: "CS165MU",
+        name: "소형 CMOS 카메라",
+        en: "Zelux® 1.6 MP Compact CMOS Camera",
+        desc: "손바닥만 한 크기로 시험기·지그 주변 좁은 공간에 설치하기 좋습니다. 장시간 구조 모니터링용 보조 카메라로 추천합니다.",
+        specs: ["1.6 MP 모노크롬 CMOS", "초소형 하우징", "USB 3.0"],
+        price: ""
+      },
+      {
+        id: "CS2100M-USB",
+        name: "저노이즈 sCMOS 카메라",
+        en: "Quantalux® 2.1 MP Monochrome sCMOS Camera",
+        desc: "매우 낮은 판독 노이즈로 약한 신호도 선명하게 담습니다. 적외선·형광 기반 결함 검출 등 저조도 비파괴검사에 적합합니다.",
+        specs: ["2.1 MP 모노크롬 sCMOS", "초저 판독 노이즈", "USB 3.0"],
+        price: ""
+      },
+      {
+        id: "MVL25M23",
+        name: "C-마운트 고정 초점 렌즈",
+        en: "25 mm EFL, f/1.4 Machine Vision Lens",
+        desc: "위 카메라들과 바로 결합되는 C-마운트 렌즈입니다. 시편 표면 검사용 표준 화각 렌즈로 사용합니다.",
+        specs: ["초점거리 25 mm", "최대 조리개 f/1.4", "C-마운트"],
+        price: ""
+      },
+      {
+        id: "MVL12M23",
+        name: "C-마운트 광각 렌즈",
+        en: "12 mm EFL, f/1.4 Machine Vision Lens",
+        desc: "넓은 영역을 한 번에 담는 광각 렌즈로, 대형 패널이나 구조물 전체 촬영에 사용합니다.",
+        specs: ["초점거리 12 mm", "최대 조리개 f/1.4", "C-마운트"],
+        price: ""
+      }
+    ];
+    // ▲
+
+    const cart = {};
+    const grid = document.getElementById('product-grid');
+    const cartList = document.getElementById('cart-list');
+    const submitBtn = document.getElementById('submit');
+
+    function esc(s) {
+      const d = document.createElement('div');
+      d.textContent = s;
+      return d.innerHTML;
+    }
+
+    function renderProducts() {
+      grid.innerHTML = '';
+      products.forEach(p => {
+          const card = document.createElement('div');
+          card.className = 'product' + (cart[p.id] ? ' selected' : '');
+          card.innerHTML = `
+            <div class="product-top">
+              <span class="part-no">${esc(p.id)}</span>
+            </div>
+            <h4>${esc(p.name)}</h4>
+            <span class="card-en">${esc(p.en)}</span>
+            <p class="desc">${esc(p.desc)}</p>
+            <ul>${p.specs.map(s => `<li>${esc(s)}</li>`).join('')}</ul>
+            <div class="product-bottom">
+              <div class="price">${p.price ? esc(p.price) : '견적 문의'}</div>
+              <div class="qty">
+                <button aria-label="수량 줄이기" data-act="-">−</button>
+                <span>${cart[p.id] || 0}</span>
+                <button aria-label="수량 늘리기" data-act="+">+</button>
+              </div>
+            </div>`;
+          card.querySelectorAll('.qty button').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const n = (cart[p.id] || 0) + (btn.dataset.act === '+' ? 1 : -1);
+              if (n <= 0) delete cart[p.id]; else cart[p.id] = n;
+              card.querySelector('.qty span').textContent = cart[p.id] || 0;
+              card.classList.toggle('selected', !!cart[p.id]);
+              renderCart();
+            });
+          });
+          grid.appendChild(card);
+        });
+    }
+
+    function renderCart() {
+      const ids = Object.keys(cart);
+      cartList.innerHTML = '';
+      if (!ids.length) {
+        cartList.innerHTML = '<li class="empty">선택한 품목이 없습니다.</li>';
+      } else {
+        ids.forEach(id => {
+          const p = products.find(x => x.id === id);
+          const li = document.createElement('li');
+          li.innerHTML = `<span>${esc(p.name)} <span class="part-no">(${esc(id)})</span></span><strong>${cart[id]}개</strong>`;
+          cartList.appendChild(li);
+        });
+      }
+      submitBtn.disabled = !ids.length;
+    }
+
+    submitBtn.addEventListener('click', () => {
+      const name = document.getElementById('f-name').value.trim();
+      const contact = document.getElementById('f-contact').value.trim();
+      const memo = document.getElementById('f-memo').value.trim();
+      const lines = Object.keys(cart).map(id => {
+        const p = products.find(x => x.id === id);
+        return `- ${p.name} (${id}) : ${cart[id]}개`;
+      });
+      const body =
+        `[견적 요청 품목]\n${lines.join('\n')}\n\n` +
+        `[요청자] ${name || '-'}\n[연락처] ${contact || '-'}\n\n` +
+        `[요청사항]\n${memo || '-'}`;
+      const subject = `[R Comp Tech] 견적 요청${name ? ' - ' + name : ''}`;
+      window.location.href =
+        `mailto:${ORDER_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    });
+
+
+    renderProducts();
+    renderCart();
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
