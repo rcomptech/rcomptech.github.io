@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>컨설팅 | R Comp Tech</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* 컨설팅 페이지 전용 스타일 (style.css를 건드리지 않도록 이 파일 안에 둠) */
+    .topnav a { white-space: nowrap; }
+    [hidden] { display: none !important; }
+
+    .form-section {
+      border-top: 2px solid var(--ink);
+      padding-top: 1.4rem;
+      margin-bottom: 2.4rem;
+    }
+    .form-section h3 { font-size: 1.15rem; font-weight: 800; margin-bottom: 1.2rem; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem 1.2rem; }
+    .field { display: flex; flex-direction: column; gap: 0.45rem; }
+    .field.full { grid-column: 1 / -1; }
+
+    .field label { font-size: 0.9rem; font-weight: 700; }
+    .field label .req { color: #e5484d; margin-left: 0.15rem; }
+
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 0.75rem 0.9rem;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      font: inherit;
+      font-size: 0.95rem;
+      color: var(--ink);
+      background: #fff;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      outline: none;
+      border-color: var(--ink);
+    }
+    .field textarea { min-height: 180px; resize: vertical; line-height: 1.7; }
+    .field select {
+      appearance: none;
+      background-image: linear-gradient(45deg, transparent 50%, #6b7686 50%), linear-gradient(135deg, #6b7686 50%, transparent 50%);
+      background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%;
+      background-size: 5px 5px;
+      background-repeat: no-repeat;
+      padding-right: 2.2rem;
+    }
+
+    .inline { display: flex; gap: 0.5rem; max-width: 250px; }
+    .inline input { width: 140px; min-width: 0; }
+    .inline select { width: 100px; flex-shrink: 0; }
+
+    .file-box {
+      border: 1px dashed #c4cad3;
+      border-radius: 10px;
+      padding: 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .file-box input[type=file] { display: none; }
+    .file-btn {
+      padding: 0.55rem 1.1rem;
+      border: 1px solid var(--ink);
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      background: #fff;
+    }
+    .file-btn:hover { background: var(--ink); color: #fff; }
+    .file-list { list-style: none; width: 100%; }
+    .file-list li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.8rem;
+      padding: 0.5rem 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 0.9rem;
+    }
+    .file-list li:last-child { border-bottom: none; }
+    .file-list .size { color: #a3abb7; font-size: 0.8rem; margin-left: 0.4rem; }
+    .file-list button { border: none; background: none; color: #a3abb7; cursor: pointer; font-size: 1rem; }
+    .file-list button:hover { color: #e5484d; }
+    .file-empty { color: #a3abb7; font-size: 0.9rem; }
+
+    .field .hint { font-size: 0.8rem; color: #a3abb7; }
+    .field.invalid input, .field.invalid select, .field.invalid textarea { border-color: #e5484d; }
+
+    .submit {
+      width: 100%;
+      padding: 0.95rem;
+      border: none;
+      border-radius: 999px;
+      background: var(--ink);
+      color: #fff;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .submit:hover { opacity: 0.9; }
+    .note { margin-top: 1rem; font-size: 0.8rem; color: #a3abb7; line-height: 1.7; }
+    .error-msg { margin-bottom: 1rem; color: #e5484d; font-size: 0.9rem; display: none; }
+
+    @media (max-width: 560px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .topnav { gap: 0.9rem; font-size: 0.88rem; flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="logo" href="index.html">R Comp Tech</a>
+    <nav class="topnav">
+      <a href="notice.html">공지·공고</a>
+      <a href="about.html">회사 소개</a>
+      <a href="business.html">사업 분야</a>
+      <a href="board.html">게시판</a>
+      <a href="purchase.html">구매</a>
+      <a href="consulting.html" class="current">컨설팅</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div class="page-head">
+      <h2 class="page-title">컨설팅</h2>
+      <a class="back-link" href="index.html" onclick="if (history.length > 1 && document.referrer) { history.back(); return false; }">← 뒤로</a>
+    </div>
+    <p class="page-lead">
+      복합재 구조물의 설계, 제조, 평가에 대한 기술 컨설팅을 제공합니다.<br>
+      아래 내용을 작성해 주시면 검토 후 연락드리겠습니다.
+    </p>
+
+    <form id="consult-form" novalidate>
+      <!-- 1. 회사 정보 -->
+      <section class="form-section">
+        <h3>회사 정보</h3>
+        <div class="grid-2">
+          <div class="field">
+            <label for="company">상호<span class="req">*</span></label>
+            <input id="company" type="text" required placeholder="예: 주식회사 OOO">
+          </div>
+          <div class="field">
+            <label for="manager">담당자<span class="req">*</span></label>
+            <input id="manager" type="text" required placeholder="성함 / 직책">
+          </div>
+          <div class="field">
+            <label for="email">담당자 이메일<span class="req">*</span></label>
+            <input id="email" type="email" required placeholder="name@company.com">
+          </div>
+          <div class="field">
+            <label for="phone">담당자 전화번호<span class="req">*</span></label>
+            <input id="phone" type="tel" required placeholder="010-0000-0000">
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. 구조물 정보 -->
+      <section class="form-section">
+        <h3>구조물 정보</h3>
+        <div class="grid-2">
+          <div class="field">
+            <label for="application">적용처<span class="req">*</span></label>
+            <input id="application" type="text" required placeholder="예: 자동차 차체, 항공기 날개, 선박 선체">
+          </div>
+          <div class="field">
+            <label for="shape">형상<span class="req">*</span></label>
+            <input id="shape" type="text" required placeholder="예: 평판, 원통, 쉘, 허니콤 샌드위치">
+          </div>
+          <div class="field">
+            <label for="matrix">기지재 소재<span class="req">*</span></label>
+            <select id="matrix" required>
+              <option value="">선택해 주세요</option>
+              <option value="금속">금속</option>
+              <option value="세라믹">세라믹</option>
+              <option value="고분자">고분자</option>
+              <option value="기타">기타</option>
+            </select>
+          </div>
+          <div class="field" id="matrix-etc-wrap" hidden>
+            <label for="matrix-etc">기지재 소재 (기타)</label>
+            <input id="matrix-etc" type="text" placeholder="소재명을 적어 주세요">
+          </div>
+          <div class="field">
+            <label for="reinforcement">강화재 소재<span class="req">*</span></label>
+            <input id="reinforcement" type="text" required placeholder="예: 탄소섬유, 유리섬유, 아라미드">
+          </div>
+          <div class="field">
+            <label for="fraction">강화재 함량</label>
+            <div class="inline">
+              <input id="fraction" type="number" min="0" max="100" step="0.001" inputmode="decimal" placeholder="예: 60.5">
+              <select id="fraction-unit">
+                <option value="vol.%">vol.%</option>
+                <option value="wt.%">wt.%</option>
+              </select>
+            </div>
+            <span class="hint">0 ~ 100, 소수점 셋째 자리까지 입력할 수 있어요.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. 상세 내용 -->
+      <section class="form-section">
+        <h3>상세 내용</h3>
+        <div class="field full">
+          <label for="detail">컨설팅 요청 내용<span class="req">*</span></label>
+          <textarea id="detail" required placeholder="현재 겪고 계신 문제, 원하시는 목표, 일정 등을 자유롭게 적어 주세요."></textarea>
+        </div>
+
+        <div class="field full" style="margin-top: 1.4rem;">
+          <label>첨부파일 <span style="font-weight:400; color:#a3abb7;">(선택)</span></label>
+          <div class="file-box">
+            <label class="file-btn" for="files">파일 선택</label>
+            <span class="file-empty" id="file-empty">선택된 파일이 없습니다.</span>
+            <input id="files" type="file" multiple
+                   accept=".pdf,.doc,.docx,.ppt,.pptx,.hwp,.hwpx">
+            <ul class="file-list" id="file-list" hidden></ul>
+          </div>
+          <span class="hint">PDF, Word(doc·docx), PowerPoint(ppt·pptx), 한글(hwp·hwpx) 파일만 가능합니다.</span>
+          <span class="hint" id="file-error" style="color:#e5484d; display:none;"></span>
+        </div>
+      </section>
+
+      <p class="error-msg" id="error-msg">필수 항목(*)을 모두 작성해 주세요.</p>
+      <button type="submit" class="submit">컨설팅 요청 메일 보내기</button>
+      <p class="note">
+        버튼을 누르면 작성하신 내용이 담긴 메일 작성 창이 열립니다. 메일을 보내 주시면 검토 후 연락드리겠습니다.<br>
+        첨부파일은 메일 창이 열린 뒤 직접 첨부해 주세요. (웹페이지에서 메일로 파일을 자동으로 넘길 수 없습니다.)
+      </p>
+    </form>
+  </main>
+
+  <footer class="footer">© <span id="year"></span> R Comp Tech. All rights reserved.</footer>
+
+  <script>
+    // ▼ 컨설팅 요청 메일을 받을 주소
+    const CONSULT_EMAIL = "rhd1213@hanyang.ac.kr";
+
+    const $ = id => document.getElementById(id);
+
+    // ▼ 첨부파일 (허용 확장자)
+    const ALLOWED = ['pdf', 'doc', 'docx', 'ppt', 'pptx', 'hwp', 'hwpx'];
+    let attached = [];
+
+    function fmtSize(b) {
+      return b < 1024 * 1024 ? (b / 1024).toFixed(0) + ' KB' : (b / 1024 / 1024).toFixed(1) + ' MB';
+    }
+    function renderFiles() {
+      const list = $('file-list');
+      list.innerHTML = '';
+      attached.forEach((f, i) => {
+        const li = document.createElement('li');
+        const name = document.createElement('span');
+        name.textContent = f.name;
+        const size = document.createElement('span');
+        size.className = 'size';
+        size.textContent = fmtSize(f.size);
+        name.appendChild(size);
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.setAttribute('aria-label', '파일 삭제');
+        del.textContent = '✕';
+        del.addEventListener('click', () => { attached.splice(i, 1); renderFiles(); });
+        li.append(name, del);
+        list.appendChild(li);
+      });
+      list.hidden = !attached.length;
+      $('file-empty').hidden = !!attached.length;
+    }
+    $('files').addEventListener('change', e => {
+      const rejected = [];
+      [...e.target.files].forEach(f => {
+        const ext = f.name.split('.').pop().toLowerCase();
+        if (!ALLOWED.includes(ext)) { rejected.push(f.name); return; }
+        if (!attached.some(a => a.name === f.name && a.size === f.size)) attached.push(f);
+      });
+      e.target.value = '';
+      const err = $('file-error');
+      err.textContent = rejected.length ? `지원하지 않는 형식이라 제외했어요: ${rejected.join(', ')}` : '';
+      err.style.display = rejected.length ? 'block' : 'none';
+      renderFiles();
+    });
+
+    // 강화재 함량: 소수점 셋째 자리까지만 입력되게
+    $('fraction').addEventListener('input', e => {
+      const v = e.target.value;
+      if (/\.\d{4,}$/.test(v)) e.target.value = v.slice(0, v.indexOf('.') + 4);
+    });
+
+    // 기지재 '기타' 선택 시 직접 입력 칸 보이기
+    $('matrix').addEventListener('change', () => {
+      $('matrix-etc-wrap').hidden = $('matrix').value !== '기타';
+    });
+
+    // 수정하면 빨간 테두리 해제
+    document.querySelectorAll('#consult-form input, #consult-form select, #consult-form textarea')
+      .forEach(el => el.addEventListener('input', () => {
+        el.closest('.field').classList.remove('invalid');
+        if (!document.querySelector('.field.invalid')) $('error-msg').style.display = 'none';
+      }));
+
+    $('consult-form').addEventListener('submit', e => {
+      e.preventDefault();
+
+      // 필수 항목 확인
+      let ok = true;
+      document.querySelectorAll('#consult-form [required]').forEach(el => {
+        const bad = !el.value.trim() || (el.type === 'email' && !el.checkValidity());
+        el.closest('.field').classList.toggle('invalid', bad);
+        if (bad) ok = false;
+      });
+      const frac = $('fraction').value;
+      if (frac !== '' && (isNaN(Number(frac)) || Number(frac) < 0 || Number(frac) > 100 || !/^\d+(\.\d{1,3})?$/.test(frac))) {
+        $('fraction').closest('.field').classList.add('invalid');
+        ok = false;
+      }
+      $('error-msg').style.display = ok ? 'none' : 'block';
+      if (!ok) {
+        document.querySelector('.field.invalid input, .field.invalid select, .field.invalid textarea')?.focus();
+        return;
+      }
+
+      const matrix = $('matrix').value === '기타' && $('matrix-etc').value.trim()
+        ? `기타 (${$('matrix-etc').value.trim()})`
+        : $('matrix').value;
+
+      const body =
+`[회사 정보]
+- 상호: ${$('company').value.trim()}
+- 담당자: ${$('manager').value.trim()}
+- 이메일: ${$('email').value.trim()}
+- 전화번호: ${$('phone').value.trim()}
+
+[구조물 정보]
+- 적용처: ${$('application').value.trim()}
+- 형상: ${$('shape').value.trim()}
+- 기지재 소재: ${matrix}
+- 강화재 소재: ${$('reinforcement').value.trim()}
+- 강화재 함량: ${frac !== '' ? frac + ' ' + $('fraction-unit').value : '-'}
+
+[상세 내용]
+${$('detail').value.trim()}
+
+[첨부파일]
+${attached.length ? attached.map(f => '- ' + f.name).join('\n') + '\n(※ 위 파일을 이 메일에 첨부해 주세요)' : '-'}`;
+
+      const subject = `[R Comp Tech] 컨설팅 요청 - ${$('company').value.trim()}`;
+      window.location.href =
+        `mailto:${CONSULT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    });
+
+    $('year').textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
