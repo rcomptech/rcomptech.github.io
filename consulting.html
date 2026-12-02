@@ -52,41 +52,16 @@
     .inline input { width: 140px; min-width: 0; }
     .inline select { width: 100px; flex-shrink: 0; }
 
-    .file-box {
-      border: 1px dashed #c4cad3;
-      border-radius: 10px;
-      padding: 1.2rem;
-      display: flex;
-      align-items: center;
-      gap: 1rem;
-      flex-wrap: wrap;
+    .attach-notice {
+      display: flex; gap: 0.9rem; align-items: flex-start;
+      padding: 1.1rem 1.2rem;
+      border: 1px solid #c9d6ff; border-left: 4px solid var(--accent);
+      border-radius: 10px; background: #f3f6ff;
+      line-height: 1.7; font-size: 0.93rem;
     }
-    .file-box input[type=file] { display: none; }
-    .file-btn {
-      padding: 0.55rem 1.1rem;
-      border: 1px solid var(--ink);
-      border-radius: 999px;
-      font-size: 0.9rem;
-      font-weight: 700;
-      cursor: pointer;
-      background: #fff;
-    }
-    .file-btn:hover { background: var(--ink); color: #fff; }
-    .file-list { list-style: none; width: 100%; }
-    .file-list li {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 0.8rem;
-      padding: 0.5rem 0;
-      border-bottom: 1px solid var(--line);
-      font-size: 0.9rem;
-    }
-    .file-list li:last-child { border-bottom: none; }
-    .file-list .size { color: #a3abb7; font-size: 0.8rem; margin-left: 0.4rem; }
-    .file-list button { border: none; background: none; color: #a3abb7; cursor: pointer; font-size: 1rem; }
-    .file-list button:hover { color: #e5484d; }
-    .file-empty { color: #a3abb7; font-size: 0.9rem; }
+    .attach-notice .icon { font-size: 1.3rem; line-height: 1.3; }
+    .attach-notice strong { color: var(--accent); }
+    .attach-notice .formats { display: block; margin-top: 0.3rem; color: var(--muted); font-size: 0.83rem; }
 
     .field .hint { font-size: 0.8rem; color: #a3abb7; }
     .field.invalid input, .field.invalid select, .field.invalid textarea { border-color: #e5484d; }
@@ -217,15 +192,13 @@
 
         <div class="field full" style="margin-top: 1.4rem;">
           <label>첨부파일 <span style="font-weight:400; color:#a3abb7;">(선택)</span></label>
-          <div class="file-box">
-            <label class="file-btn" for="files">파일 선택</label>
-            <span class="file-empty" id="file-empty">선택된 파일이 없습니다.</span>
-            <input id="files" type="file" multiple
-                   accept=".pdf,.doc,.docx,.ppt,.pptx,.hwp,.hwpx">
-            <ul class="file-list" id="file-list" hidden></ul>
+          <div class="attach-notice">
+            <span class="icon">📎</span>
+            <div>
+              첨부할 자료가 있으면, 아래 <strong>[컨설팅 요청 메일 보내기]</strong>를 누른 뒤 열리는 <strong>메일 창에 직접 첨부</strong>해 주세요.
+              <span class="formats">PDF, Word(doc·docx), PowerPoint(ppt·pptx), 한글(hwp·hwpx) 파일을 받습니다.</span>
+            </div>
           </div>
-          <span class="hint">PDF, Word(doc·docx), PowerPoint(ppt·pptx), 한글(hwp·hwpx) 파일만 가능합니다.</span>
-          <span class="hint" id="file-error" style="color:#e5484d; display:none;"></span>
         </div>
       </section>
 
@@ -247,48 +220,6 @@
 
     const $ = id => document.getElementById(id);
 
-    // ▼ 첨부파일 (허용 확장자)
-    const ALLOWED = ['pdf', 'doc', 'docx', 'ppt', 'pptx', 'hwp', 'hwpx'];
-    let attached = [];
-
-    function fmtSize(b) {
-      return b < 1024 * 1024 ? (b / 1024).toFixed(0) + ' KB' : (b / 1024 / 1024).toFixed(1) + ' MB';
-    }
-    function renderFiles() {
-      const list = $('file-list');
-      list.innerHTML = '';
-      attached.forEach((f, i) => {
-        const li = document.createElement('li');
-        const name = document.createElement('span');
-        name.textContent = f.name;
-        const size = document.createElement('span');
-        size.className = 'size';
-        size.textContent = fmtSize(f.size);
-        name.appendChild(size);
-        const del = document.createElement('button');
-        del.type = 'button';
-        del.setAttribute('aria-label', '파일 삭제');
-        del.textContent = '✕';
-        del.addEventListener('click', () => { attached.splice(i, 1); renderFiles(); });
-        li.append(name, del);
-        list.appendChild(li);
-      });
-      list.hidden = !attached.length;
-      $('file-empty').hidden = !!attached.length;
-    }
-    $('files').addEventListener('change', e => {
-      const rejected = [];
-      [...e.target.files].forEach(f => {
-        const ext = f.name.split('.').pop().toLowerCase();
-        if (!ALLOWED.includes(ext)) { rejected.push(f.name); return; }
-        if (!attached.some(a => a.name === f.name && a.size === f.size)) attached.push(f);
-      });
-      e.target.value = '';
-      const err = $('file-error');
-      err.textContent = rejected.length ? `지원하지 않는 형식이라 제외했어요: ${rejected.join(', ')}` : '';
-      err.style.display = rejected.length ? 'block' : 'none';
-      renderFiles();
-    });
 
     // 강화재 함량: 소수점 셋째 자리까지만 입력되게
     $('fraction').addEventListener('input', e => {
@@ -344,6 +275,7 @@
 - 적용처: ${$('application').value.trim()}
 - 형상: ${$('shape').value.trim()}
 - 기지재 소재: ${matrix}
+- 기지재 상세 설명: ${$('matrix-detail').value.trim()}
 - 강화재 소재: ${$('reinforcement').value.trim()}
 - 강화재 함량: ${frac !== '' ? frac + ' ' + $('fraction-unit').value : '-'}
 
@@ -351,8 +283,7 @@
 ${$('detail').value.trim()}
 
 [첨부파일]
-${attached.length ? attached.map(f => '- ' + f.name).join('\n') + '\n(※ 위 파일을 이 메일에 첨부해 주세요)' : '-'}`;
-
+(첨부할 자료가 있으면 이 메일에 첨부해 주세요)`;
       const subject = `[R Comp Tech] 컨설팅 요청 - ${$('company').value.trim()}`;
       window.location.href =
         `mailto:${CONSULT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
