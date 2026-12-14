@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>주문서 | R Comp Tech</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .co-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 2rem; align-items: start; }
+    .co-box { border: 1px solid var(--line); border-radius: 12px; padding: 1.5rem; }
+    .co-box h3 { font-size: 1.1rem; font-weight: 800; margin-bottom: 1.1rem; }
+    .co-box + .co-box { margin-top: 1rem; }
+
+    .field { margin-bottom: 0.9rem; }
+    .field label { display: block; font-size: 0.88rem; font-weight: 700; margin-bottom: 0.35rem; }
+    .field .req { color: #e0413a; margin-left: 0.15rem; }
+    .field input, .field textarea {
+      width: 100%;
+      padding: 0.7rem 0.85rem;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      font: inherit;
+      font-size: 0.95rem;
+    }
+    .field input:focus, .field textarea:focus { outline: none; border-color: var(--ink); }
+    .field textarea { min-height: 80px; resize: vertical; }
+    .field.invalid input { border-color: #e0413a; }
+
+    .order-list { list-style: none; }
+    .order-list li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.65rem 0; border-bottom: 1px solid var(--line); font-size: 0.93rem; }
+    .order-list .meta { display: block; font-size: 0.8rem; color: #a3abb7; margin-top: 0.15rem; }
+    .sum-row { display: flex; justify-content: space-between; padding: 0.5rem 0; font-size: 0.93rem; }
+    .sum-row.total { border-top: 2px solid var(--ink); margin-top: 0.4rem; padding-top: 0.9rem; font-weight: 800; font-size: 1.1rem; }
+
+    .pay-methods { display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 1rem; }
+    .pay-methods label { display: flex; align-items: center; gap: 0.5rem; font-size: 0.95rem; }
+    .pay-methods .off { color: #b5bcc6; }
+
+    .agree { font-size: 0.85rem; color: #444; line-height: 1.6; display: flex; gap: 0.5rem; align-items: flex-start; margin: 1rem 0; }
+    .agree a { text-decoration: underline; }
+    .agree input { margin-top: 0.25rem; }
+
+    .pay-btn {
+      width: 100%;
+      padding: 1rem;
+      border: none;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #fff;
+      font: inherit;
+      font-weight: 800;
+      font-size: 1.02rem;
+      cursor: pointer;
+    }
+    .pay-btn:disabled { background: #c4cad3; cursor: not-allowed; }
+    .small-note { margin-top: 0.9rem; font-size: 0.78rem; color: #8a93a0; line-height: 1.7; }
+    .empty-order { text-align: center; padding: 3rem 0; color: var(--muted); }
+    .empty-order a { text-decoration: underline; color: var(--ink); }
+
+    @media (max-width: 720px) { .co-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="logo" href="index.html">R Comp Tech</a>
+    <nav class="topnav">
+      <a href="notice.html">공지·공고</a>
+      <a href="about.html">회사 소개</a>
+      <a href="business.html">사업 분야</a>
+      <a href="board.html">게시판</a>
+      <a href="purchase.html" class="current">구매</a>
+    </nav>
+  </header>
+
+  <main class="container" style="max-width: 980px;">
+    <div class="page-head">
+      <h2 class="page-title">주문서</h2>
+      <a class="back-link" href="purchase.html">← 구매 페이지로</a>
+    </div>
+
+    <div id="empty-order" class="empty-order" hidden>
+      주문할 품목이 없습니다. <a href="purchase.html">구매 페이지</a>에서 품목을 선택해 주세요.
+    </div>
+
+    <div class="co-grid" id="co-grid">
+      <!-- 왼쪽: 주문자 정보 -->
+      <section>
+        <div class="co-box">
+          <h3>주문자 정보</h3>
+          <div class="field"><label for="buyer-name">이름<span class="req">*</span></label>
+            <input id="buyer-name" type="text" maxlength="30" autocomplete="name"></div>
+          <div class="field"><label for="buyer-org">소속 (선택)</label>
+            <input id="buyer-org" type="text" maxlength="50" placeholder="예: OO대학교 OO연구실"></div>
+          <div class="field"><label for="buyer-tel">휴대폰 번호<span class="req">*</span></label>
+            <input id="buyer-tel" type="tel" maxlength="13" placeholder="01012345678" autocomplete="tel"></div>
+          <div class="field"><label for="buyer-email">이메일<span class="req">*</span></label>
+            <input id="buyer-email" type="email" maxlength="60" autocomplete="email"></div>
+        </div>
+
+        <div class="co-box">
+          <h3>배송 정보</h3>
+          <div class="field"><label for="ship-addr">배송지 주소<span class="req">*</span></label>
+            <input id="ship-addr" type="text" maxlength="120" placeholder="도로명 주소, 상세 주소" autocomplete="street-address"></div>
+          <div class="field"><label for="memo">요청사항 (선택)</label>
+            <textarea id="memo" maxlength="300" placeholder="배송 관련 메모, 세금계산서 발행 요청 등"></textarea></div>
+        </div>
+      </section>
+
+      <!-- 오른쪽: 주문 요약 + 결제 -->
+      <section>
+        <div class="co-box">
+          <h3>주문 상품</h3>
+          <ul class="order-list" id="order-list"></ul>
+          <div class="sum-row"><span>상품 금액</span><span id="sum-goods"></span></div>
+          <div class="sum-row"><span>배송비</span><span id="sum-ship"></span></div>
+          <div class="sum-row total"><span>총 결제 금액</span><span id="sum-total"></span></div>
+        </div>
+
+        <div class="co-box">
+          <h3>결제 수단</h3>
+          <div class="pay-methods">
+            <label><input type="radio" name="method" value="card" checked> 신용카드</label>
+          </div>
+
+          <label class="agree">
+            <input type="checkbox" id="agree">
+            <span>주문 내용을 확인했으며, <a href="terms.html" target="_blank">이용약관(환불 규정 포함)</a>과
+            <a href="privacy.html" target="_blank">개인정보처리방침</a>에 동의합니다. (필수)</span>
+          </label>
+
+          <button class="pay-btn" id="pay-btn">결제하기</button>
+          <p class="small-note">
+            결제는 (주)나이스페이먼츠의 결제창을 통해 안전하게 처리됩니다.<br>
+            판매자: (주) 알컴텍 · 문의 031-400-5246
+          </p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="company-info">
+      <span>상호명: (주) 알컴텍</span>
+      <span>대표: 노형도</span>
+      <span>사업자등록번호: 109-87-04245</span>
+      <span>통신판매업신고: 면제 (직전년도 연 50회 미만 거래)</span><br>
+      <span>주소: 경기도 안산시 상록구 한양대학로 55, 5공학관 228호</span>
+      <span>전화: 031-400-5246</span>
+      <span>이메일: <a href="mailto:rhd1213@hanyang.ac.kr">rhd1213@hanyang.ac.kr</a></span>
+    </div>
+    <div class="policy-links"><a href="terms.html">이용약관</a> · <a href="privacy.html"><strong>개인정보처리방침</strong></a></div>
+    <div class="copyright">© <span id="year"></span> R Comp Tech. All rights reserved.</div>
+  </footer>
+
+  <script src="https://pay.nicepay.co.kr/v1/js/"></script>
+  <script src="products.js"></script>
+  <script>
+    // =========================================================
+    //  ▼ 나이스페이 설정 — 여기 두 줄만 바꾸면 됩니다
+    // =========================================================
+    // 1) 클라이언트 키: 나이스페이 가맹점관리자 > 개발정보에서 복사
+    //    (Server 승인 모델 키를 쓰세요. 시크릿 키는 절대 여기 넣지 마세요)
+    const NICEPAY_CLIENT_ID = "";
+
+    // 2) 인증 결과를 받을 서버 주소 (2단계에서 서버를 만든 뒤 그 주소로 교체)
+    const NICEPAY_RETURN_URL = "https://rcomptech.github.io/checkout.html";
+
+    // 배송비 (원). 0 이면 "무료"로 표시됩니다.
+    const SHIPPING_FEE = 0;
+    // =========================================================
+
+    const $ = id => document.getElementById(id);
+
+    // 1. 주소창의 ?items=CFRTP:2,GFRTP:1 을 읽어 주문 품목 만들기
+    function readItems() {
+      const raw = new URLSearchParams(location.search).get('items') || '';
+      const items = [];
+      raw.split(',').forEach(part => {
+        const [id, n] = part.split(':');
+        const p = findProduct(decodeURIComponent(id || ''));
+        const qty = Math.min(Math.max(parseInt(n, 10) || 0, 0), 99);
+        if (p && p.price > 0 && qty > 0) items.push({ ...p, qty });
+      });
+      return items;
+    }
+
+    const items = readItems();
+    const goodsSum = items.reduce((s, it) => s + it.price * it.qty, 0);
+    const total = goodsSum + (items.length ? SHIPPING_FEE : 0);
+
+    function renderOrder() {
+      if (!items.length) {
+        $('co-grid').hidden = true;
+        $('empty-order').hidden = false;
+        return;
+      }
+      $('order-list').innerHTML = items.map(it => `
+        <li>
+          <span>${escHtml(it.name)}<span class="meta">${escHtml(it.id)} · ${won(it.price)} × ${it.qty}개</span></span>
+          <strong>${won(it.price * it.qty)}</strong>
+        </li>`).join('');
+      $('sum-goods').textContent = won(goodsSum);
+      $('sum-ship').textContent = SHIPPING_FEE ? won(SHIPPING_FEE) : '무료';
+      $('sum-total').textContent = won(total);
+    }
+
+    // 2. 결제창에 보낼 상품명 (나이스페이 제한: 40바이트)
+    function makeGoodsName() {
+      const suffix = items.length > 1 ? ` 외 ${items.length - 1}건` : '';
+      const bytes = s => new TextEncoder().encode(s).length;
+      let base = items[0].name;
+      while (bytes(base + suffix) > 40) base = base.slice(0, -1);
+      return (base.trim() + suffix).replace(/["|]/g, '-');
+    }
+
+    // 3. 주문번호: RCT-년월일시분초-난수 (결제마다 달라야 함)
+    function makeOrderId() {
+      const d = new Date(), z = n => String(n).padStart(2, '0');
+      const ts = `${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}`;
+      return `RCT-${ts}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
+    }
+
+    // 4. 입력값 확인
+    function validate() {
+      let ok = true;
+      const check = (id, test) => {
+        const good = test($(id).value.trim());
+        $(id).closest('.field').classList.toggle('invalid', !good);
+        if (!good && ok) { $(id).focus(); ok = false; }
+      };
+      check('buyer-name', v => v.length > 0);
+      check('buyer-tel', v => /^0\d{8,10}$/.test(v.replace(/\D/g, '')));
+      check('buyer-email', v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v));
+      check('ship-addr', v => v.length > 4);
+      if (!ok) { alert('필수 항목(*)을 확인해 주세요.'); return false; }
+      if (!$('agree').checked) { alert('이용약관과 개인정보처리방침에 동의해 주세요.'); return false; }
+      return true;
+    }
+
+    // 5. 결제하기 → 나이스페이 결제창 호출
+    $('pay-btn').addEventListener('click', () => {
+      if (!validate()) return;
+      if (!NICEPAY_CLIENT_ID) {
+        alert('결제 연동 준비 중입니다. (checkout.html 의 NICEPAY_CLIENT_ID 가 비어 있습니다)');
+        return;
+      }
+      if (typeof AUTHNICE === 'undefined') {
+        alert('결제 모듈을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.');
+        return;
+      }
+
+      const orderId = makeOrderId();
+      // 주문 내용 임시 보관 (2단계 결과 페이지에서 사용)
+      try {
+        sessionStorage.setItem('rct-last-order', JSON.stringify({
+          orderId, total,
+          items: items.map(it => ({ id: it.id, qty: it.qty, price: it.price })),
+          buyer: { name: $('buyer-name').value.trim(), org: $('buyer-org').value.trim(),
+                   tel: $('buyer-tel').value.replace(/\D/g, ''), email: $('buyer-email').value.trim() },
+          address: $('ship-addr').value.trim(), memo: $('memo').value.trim()
+        }));
+      } catch (e) { /* 저장 실패해도 결제는 진행 */ }
+
+      AUTHNICE.requestPay({
+        clientId: NICEPAY_CLIENT_ID,
+        method: 'card',
+        orderId: orderId,
+        amount: total,
+        goodsName: makeGoodsName(),
+        buyerName: $('buyer-name').value.trim(),
+        buyerTel: $('buyer-tel').value.replace(/\D/g, ''),
+        buyerEmail: $('buyer-email').value.trim(),
+        returnUrl: NICEPAY_RETURN_URL,
+        fnError: function (result) {
+          alert('결제가 완료되지 않았습니다.\n' + (result && result.errorMsg ? result.errorMsg : ''));
+        }
+      });
+    });
+
+    renderOrder();
+    $('year').textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>

@@ -244,3 +244,22 @@ a { color: inherit; text-decoration: none; }
 
 .tagline a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .tagline a:hover { color: var(--ink); }
+
+/* ---------- 푸터: 약관 링크 ---------- */
+.footer .policy-links { font-size: 10pt; margin-bottom: 0.4rem; }
+.footer .policy-links a { color: #666; }
+.footer .policy-links a:hover { text-decoration: underline; }
+
+/* ---------- 약관·개인정보처리방침 ---------- */
+.policy-doc { line-height: 1.8; color: #333; }
+.policy-doc .policy-date { color: var(--muted); font-size: 0.9rem; margin-bottom: 1.5rem; }
+.policy-doc h3 { font-size: 1.05rem; font-weight: 800; color: var(--ink); margin: 1.8rem 0 0.5rem; }
+.policy-doc p { margin-bottom: 0.6rem; }
+.policy-doc ol, .policy-doc ul { margin: 0.3rem 0 0.6rem 1.3rem; }
+.policy-doc li { margin-bottom: 0.3rem; }
+.policy-doc .policy-table { border-collapse: collapse; margin: 0.5rem 0; font-size: 0.93rem; }
+.policy-doc .policy-table th, .policy-doc .policy-table td { border: 1px solid var(--line); padding: 0.5rem 0.9rem; text-align: left; }
+.policy-doc .policy-table th { background: #f5f7fa; }
+.policy-doc .policy-company { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); font-size: 0.85rem; color: var(--muted); }
+/* 줄바꿈 직전 항목 뒤의 구분선 제거 */
+.footer .company-info span:has(+ br)::after { content: none; }
